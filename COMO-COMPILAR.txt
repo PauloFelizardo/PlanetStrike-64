@@ -1,0 +1,63 @@
+BLAKE STONE 64 - COMO COMPILAR DO ZERO
+===============================================================================
+
+Para so montar a ROM com o motor pronto, use o MONTAR_ROM.bat da pasta de
+cima. Este texto e para quem quer compilar o motor a partir do codigo.
+
+
+O QUE PRECISA
+-------------------------------------------------------------------------------
+
+  * Toolchain do libdragon, branch "preview" (GCC 16 para mips64-elf),
+    com a libdragon instalada. No Windows o padrao e C:\n64-toolchain.
+  * GNU make 4.2 ou mais novo e um shell tipo Unix (Git Bash ou MSYS2
+    no Windows; Linux funciona direto).
+  * Python 3 (so a biblioteca padrao).
+  * Os 10 arquivos .VSI do Blake Stone: Planet Strike v1.01, copiados
+    para a pasta filesystem\ (so para gerar a ROM; o motor compila sem eles).
+
+
+COMPILAR
+-------------------------------------------------------------------------------
+
+  No Git Bash, dentro desta pasta:
+
+      make N64_INST=/c/n64-toolchain -j4
+
+  Resultado: bstone64.z64 nesta pasta. Leva alguns minutos na primeira vez.
+  O motor gerado (build/bstone64.elf.stripped) e identico, byte a byte, ao
+  que vai no pacote (ferramentas\motor), com o mesmo toolchain (GCC 16.2.0).
+
+  Outros alvos:
+      make elf      so o motor (build/bstone64.elf.stripped e .sym),
+                    que e o que vai em ferramentas\motor do pacote
+      make clean    apaga build/, a ROM e os graficos gerados
+
+  Se o python nao for "python", indique:  make PYTHON=py
+
+
+ARQUIVOS
+-------------------------------------------------------------------------------
+
+  Makefile .............. receita completa da compilacao (os flags de cada
+                          grupo de arquivos sao os usados na versao testada)
+  fontes-n64.txt ........ os 224 arquivos .cpp que entram no motor
+  src\ .................. BStone com as alteracoes para N64 (#ifdef BSTONE_N64)
+  n64\ .................. camada N64: video, controle, audio, saves, rumble,
+                          tela de abertura
+  lib\ .................. bibliotecas do BStone (Nuked OPL3, xBRZ, stb...)
+  tools\ ................ scripts: graficos pre-decodificados, arte da
+                          abertura e testes no PC
+  assets\ ............... arte da tela de abertura
+  filesystem\ ........... arquivos que vao para a ROM (coloque os .VSI aqui)
+  build-otimizado.ps1 ... script antigo do desenvolvimento: recompila so
+                          alguns arquivos e precisa da pasta build\ pronta.
+                          Para compilar do zero, use o Makefile.
+  LEIAME_N64.md ......... notas tecnicas do porte
+
+A tela de abertura ja vem convertida (filesystem\pem_splash_v19.rgba16).
+Para refazer a arte: python tools/make_fan_art_v19.py e depois
+python tools/build_splash_v19.py (precisam do Pillow e da fonte Segoe UI).
+
+O motor compilado inclui o xBRZ (GPL-3); por isso o programa e distribuido
+sob a GPL-3. Veja LICENSE.txt e LICENCAS-TERCEIROS.txt na pasta de cima.
